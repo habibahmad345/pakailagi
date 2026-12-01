@@ -57,7 +57,7 @@ class ItemController extends Controller
                 ->having('distance_km', '<=', $radius)
                 ->orderBy('distance_km');
         } else {
-            $query->latest();
+             $query->orderByDesc('id');
         }
 
         return $query->paginate(20);
