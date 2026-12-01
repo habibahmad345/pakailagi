@@ -57,6 +57,20 @@ class ItemService {
     await ApiClient.put('/items/$id', {'status': status});
   }
 
+  // Ubah data barang (tanpa foto)
+  static Future<void> update(int id, Map<String, dynamic> body) async {
+    await ApiClient.put('/items/$id', body);
+  }
+
+  static Future<void> addImages(
+      int itemId, List<http.MultipartFile> images) async {
+    await ApiClient.postMultipart('/items/$itemId/images', {}, images);
+  }
+
+  static Future<void> deleteImage(int itemId, int imageId) async {
+    await ApiClient.delete('/items/$itemId/images/$imageId');
+  }
+
   static Future<void> delete(int id) async {
     await ApiClient.delete('/items/$id');
   }

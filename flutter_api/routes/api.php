@@ -18,6 +18,7 @@ Route::get('/items', [ItemController::class, 'index']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', fn (Request $request) => $request->user());
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
 
     Route::get('/items/mine', [ItemController::class, 'mine']);
     Route::post('/items', [ItemController::class, 'store']);

@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 class ItemController extends Controller
 {
+    private const MAX_IMAGES = 5;
+
     // Daftar + pencarian (kata kunci, kategori, tipe, kota, radius lokasi)
     public function index(Request $request)
     {
@@ -57,7 +59,7 @@ class ItemController extends Controller
                 ->having('distance_km', '<=', $radius)
                 ->orderBy('distance_km');
         } else {
-             $query->orderByDesc('id');
+            $query->orderByDesc('id');
         }
 
         return $query->paginate(20);
@@ -73,7 +75,7 @@ class ItemController extends Controller
     {
         return Item::with(['images', 'category:id,name,slug'])
             ->where('seller_id', $request->user()->id)
-            ->latest()
+            ->orderByDesc('id')
             ->paginate(20);
     }
 
@@ -89,7 +91,7 @@ class ItemController extends Controller
             'city'        => 'nullable|string|max:100',
             'latitude'    => 'nullable|numeric|between:-90,90',
             'longitude'   => 'nullable|numeric|between:-180,180',
-            'images'      => 'nullable|array|max:5',
+            'images'      => 'nullable|array|max:' . self::MAX_IMAGES,
             'images.*'    => 'image|max:2048',
         ]);
 
@@ -146,13 +148,71 @@ class ItemController extends Controller
         ]);
 
         $type = $data['type'] ?? $item->type;
+
         if ($type === 'gratis') {
             $data['price'] = 0;
+        } elseif (array_key_exists('price', $data) && $data['price'] === null) {
+            // kolom price tidak boleh NULL; biarkan harga lama
+            unset($data['price']);
         }
 
         $item->update($data);
 
         return $item->load(['images', 'category:id,name,slug', 'seller']);
+    }
+
+    // Tambah foto ke barang yang sudah ada (maksimal 5 foto per barang)
+    public function addImages(Request $request, Item $item)
+    {
+        if ($item->seller_id !== $request->user()->id) {
+            return response()->json(['message' => 'Bukan barang Anda'], 403);
+        }
+
+        $request->validate([
+            'images'   => 'required|array|min:1|max:' . self::MAX_IMAGES,
+            'images.*' => 'image|max:2048',
+        ]);
+
+        $incoming = count($request->file('images'));
+        $current  = $item->images()->count();
+
+        if ($current + $incoming > self::MAX_IMAGES) {
+            return response()->json([
+                'message' => 'Maksimal ' . self::MAX_IMAGES . ' foto per barang. Saat ini sudah ada ' . $current . ' foto.',
+            ], 422);
+        }
+
+        $order = $item->images()->exists()
+            ? ((int) $item->images()->max('sort_order')) + 1
+            : 0;
+
+        foreach ($request->file('images') as $file) {
+            $path = $file->store('items', 'public');
+            ItemImage::create([
+                'item_id'    => $item->id,
+                'image_url'  => $path,
+                'sort_order' => $order++,
+            ]);
+        }
+
+        return $item->load(['images', 'category:id,name,slug', 'seller']);
+    }
+
+    // Hapus satu foto
+    public function deleteImage(Request $request, Item $item, ItemImage $image)
+    {
+        if ($item->seller_id !== $request->user()->id) {
+            return response()->json(['message' => 'Bukan barang Anda'], 403);
+        }
+
+        if ((int) $image->item_id !== (int) $item->id) {
+            return response()->json(['message' => 'Foto tidak ditemukan'], 404);
+        }
+
+        Storage::disk('public')->delete($image->image_url);
+        $image->delete();
+
+        return response()->json(['message' => 'Foto dihapus']);
     }
 
     public function destroy(Request $request, Item $item)

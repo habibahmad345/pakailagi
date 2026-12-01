@@ -57,4 +57,21 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Berhasil keluar']);
     }
+
+    // Ubah profil: nama, telepon, kota, dan titik lokasi
+    public function updateProfile(Request $request)
+    {
+        $data = $request->validate([
+            'name'      => 'sometimes|required|string|max:100',
+            'phone'     => 'nullable|string|max:20',
+            'city'      => 'nullable|string|max:100',
+            'latitude'  => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+        ]);
+
+        $user = $request->user();
+        $user->update($data);
+
+        return $user->fresh();
+    }
 }

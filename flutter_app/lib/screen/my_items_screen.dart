@@ -5,6 +5,7 @@ import '../utils.dart';
 import '../widgets/item_image.dart';
 import 'add_item_screen.dart';
 import 'item_detail_screen.dart';
+import 'edit_item_screen.dart';
 
 class MyItemsScreen extends StatefulWidget {
   const MyItemsScreen({super.key});
@@ -122,6 +123,14 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
     } catch (e) {
       _snack('Gagal menghapus: ${_errorText(e)}');
     }
+  }
+    Future<void> _edit(Map<String, dynamic> item) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => EditItemScreen(itemId: item['id'] as int),
+      ),
+    );
+    if (changed == true) _load();
   }
 
   Future<void> _addItem() async {
@@ -267,14 +276,18 @@ class _MyItemsScreenState extends State<MyItemsScreen> {
             ),
             PopupMenuButton<String>(
               tooltip: 'Menu',
-              onSelected: (v) {
+                           onSelected: (v) {
                 if (v == 'hapus') {
                   _delete(item);
+                } else if (v == 'ubah') {
+                  _edit(item);
                 } else {
                   _changeStatus(item, v);
                 }
               },
               itemBuilder: (_) => [
+                const PopupMenuItem(value: 'ubah', child: Text('Ubah barang')),
+                const PopupMenuDivider(),
                 if (status != 'tersedia')
                   const PopupMenuItem(
                       value: 'tersedia', child: Text('Tandai tersedia')),

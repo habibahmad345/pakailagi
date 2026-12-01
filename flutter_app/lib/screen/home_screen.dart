@@ -7,8 +7,8 @@ import '../widgets/item_image.dart';
 import 'auth_screen.dart';
 import 'item_detail_screen.dart';
 import 'add_item_screen.dart';
-import 'conversations_screen.dart';
-import 'my_items_screen.dart';
+
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -166,9 +166,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('PakaiLagi'),
-                       actions: [
+                              actions: [
           IconButton(
-            icon: const Icon(Icons.add_box_outlined, size:30),
+            icon: const Icon(Icons.add_box_outlined),
             tooltip: 'Jual / Beri barang',
             onPressed: () async {
               final added = await Navigator.of(context).push<bool>(
@@ -176,28 +176,6 @@ class _HomeScreenState extends State<HomeScreen> {
               );
               if (added == true) _load();
             },
-          ),
-          IconButton(
-            icon: const Icon(Icons.chat_bubble_outline),
-            tooltip: 'Chat',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ConversationsScreen()),
-            ),
-          ),
-                    IconButton(
-            icon: const Icon(Icons.inventory_2_outlined),
-            tooltip: 'Barang saya',
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const MyItemsScreen()),
-              );
-              _load(); // segarkan daftar utama setelah kembali
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Keluar',
-            onPressed: _logout,
           ),
         ],
       ),

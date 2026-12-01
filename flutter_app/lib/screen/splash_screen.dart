@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import 'auth_screen.dart';
-import 'home_screen.dart';
+import 'main_shell.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,7 +18,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    // Animasi berkedip pelan untuk tulisan "Ketuk untuk mulai"
     _pulse = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -26,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _continue() async {
-    if (_navigating) return; // cegah ketukan ganda
+    if (_navigating) return;
     _navigating = true;
 
     final token = await ApiClient.getToken();
@@ -35,7 +34,7 @@ class _SplashScreenState extends State<SplashScreen>
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) =>
-            token != null ? const HomeScreen() : const AuthScreen(),
+            token != null ? const MainShell() : const AuthScreen(),
       ),
     );
   }
@@ -50,7 +49,7 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: GestureDetector(
-        behavior: HitTestBehavior.opaque, // seluruh layar bisa diketuk
+        behavior: HitTestBehavior.opaque,
         onTap: _continue,
         child: SizedBox.expand(
           child: Column(

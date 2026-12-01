@@ -29,6 +29,12 @@ class AuthService {
     return Map<String, dynamic>.from(data);
   }
 
+  static Future<Map<String, dynamic>> updateProfile(
+      Map<String, dynamic> body) async {
+    final data = await ApiClient.put('/profile', body);
+    return Map<String, dynamic>.from(data);
+  }
+
   static Future<void> logout() async {
     try {
       await ApiClient.post('/logout', {});
